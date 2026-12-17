@@ -216,6 +216,9 @@ Linux / Mac / Git Bash:
 ```bash
 docker exec -i guestbook-db mysql -uroot -pRootPass_2026 < guestbook.sql
 ```
+```
+docker exec -i guestbook-db sh -c 'exec mysql -u root -p"$MYSQL_ROOT_PASSWORD"' < guestbook.sql
+```
 
 PowerShell (no admite `<`):
 
