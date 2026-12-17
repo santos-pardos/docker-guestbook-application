@@ -1,4 +1,4 @@
-# Simple Guestbook Application con Docker
+# Simple Guestbook Application con Docker 
 
 Libro de visitas en **PHP 8.3 + Apache + MySQL**: los visitantes dejan un mensaje y la página muestra todos los mensajes guardados (AJAX con `fetch`).
 
