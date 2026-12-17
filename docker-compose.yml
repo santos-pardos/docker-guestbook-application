@@ -1,0 +1,39 @@
+services:
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: RootPass_2026
+      # OJO: NO ponemos MYSQL_DATABASE porque guestbook.sql ya hace
+      # "CREATE DATABASE guestbook_db" y daría error si la base ya existiera.
+    volumes:
+      - db-data:/var/lib/mysql
+      # Todo lo que hay en /docker-entrypoint-initdb.d se ejecuta automáticamente
+      # la PRIMERA vez que arranca MySQL (cuando el volumen está vacío)
+      - ./guestbook.sql:/docker-entrypoint-initdb.d/01-guestbook.sql:ro
+    healthcheck:
+      # -h 127.0.0.1 fuerza TCP: solo responde cuando MySQL ya está listo de verdad
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  app:
+    build: .
+    image: guestbook-app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db              # nombre del servicio de MySQL en este fichero
+      DB_NAME: guestbook_db
+      DB_USER: root
+      DB_PASSWORD: RootPass_2026
+    depends_on:
+      db:
+        condition: service_healthy   # espera a que MySQL esté listo
+
+volumes:
+  db-data:
